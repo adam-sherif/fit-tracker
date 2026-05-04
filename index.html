@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FitTrack</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── NAV ─────────────────────────────────────────────── -->
+  <nav class="navbar">
+    <div class="brand">💪 FitTrack</div>
+    <div class="nav-links">
+      <button class="nav-btn active" onclick="showTab('meals')">🍽 Meals</button>
+      <button class="nav-btn"        onclick="showTab('macros')">📊 Macros</button>
+      <button class="nav-btn"        onclick="showTab('progress')">📈 Progress</button>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- ── TOAST ──────────────────────────────────────────── -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- ════════════════════════════════════════════════════ -->
+    <!-- TAB: MEALS                                          -->
+    <!-- ════════════════════════════════════════════════════ -->
+    <section id="tab-meals" class="tab active">
+
+      <div class="page-header">
+        <h1>🍽 Meal Logger</h1>
+        <input type="date" id="meal-date-filter" onchange="loadMeals()" />
+      </div>
+
+      <!-- Add / Edit Form -->
+      <div class="card">
+        <h2 id="form-title">Add Meal</h2>
+        <form id="meal-form" onsubmit="submitMeal(event)">
+          <input type="hidden" id="edit-id" value="" />
+
+          <div class="form-grid">
+            <div class="form-group span-2">
+              <label>Food Name</label>
+              <input type="text" id="food_name" placeholder="e.g. Grilled Chicken" required />
+            </div>
+            <div class="form-group">
+              <label>Calories (kcal)</label>
+              <input type="number" id="calories" placeholder="350" min="0" required />
+            </div>
+            <div class="form-group">
+              <label>Protein (g)</label>
+              <input type="number" id="protein" placeholder="30" min="0" step="0.1" value="0" />
+            </div>
+            <div class="form-group">
+              <label>Carbs (g)</label>
+              <input type="number" id="carbs" placeholder="40" min="0" step="0.1" value="0" />
+            </div>
+            <div class="form-group">
+              <label>Fats (g)</label>
+              <input type="number" id="fats" placeholder="10" min="0" step="0.1" value="0" />
+            </div>
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" id="meal_date" required />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary" id="submit-btn">➕ Add Meal</button>
+            <button type="button" class="btn-secondary hidden" id="cancel-btn" onclick="cancelEdit()">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Meals Table -->
+      <div class="card">
+        <h2>Today's Meals</h2>
+        <div class="table-wrap">
+          <table id="meals-table">
+            <thead>
+              <tr>
+                <th>Food</th><th>Cal</th><th>Protein</th>
+                <th>Carbs</th><th>Fats</th><th>Date</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="meals-body">
+              <tr><td colspan="7" class="empty">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <!-- Totals bar -->
+        <div id="totals-bar" class="totals-bar hidden">
+          <span id="t-cal">0 kcal</span>
+          <span id="t-pro">0g protein</span>
+          <span id="t-carb">0g carbs</span>
+          <span id="t-fat">0g fats</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════ -->
+    <!-- TAB: MACROS                                         -->
+    <!-- ════════════════════════════════════════════════════ -->
+    <section id="tab-macros" class="tab">
+
+      <div class="page-header">
+        <h1>📊 Daily Macros</h1>
+        <input type="date" id="macro-date" onchange="loadMacros()" />
+      </div>
+
+      <!-- Summary cards -->
+      <div class="stats-grid">
+        <div class="stat-card accent-orange">
+          <span class="stat-icon">🔥</span>
+          <div><span class="stat-val" id="m-cal">0</span><span class="stat-lbl">Calories</span></div>
+        </div>
+        <div class="stat-card accent-red">
+          <span class="stat-icon">🥩</span>
+          <div><span class="stat-val" id="m-pro">0g</span><span class="stat-lbl">Protein</span></div>
+        </div>
+        <div class="stat-card accent-blue">
+          <span class="stat-icon">🌾</span>
+          <div><span class="stat-val" id="m-carb">0g</span><span class="stat-lbl">Carbs</span></div>
+        </div>
+        <div class="stat-card accent-yellow">
+          <span class="stat-icon">🥑</span>
+          <div><span class="stat-val" id="m-fat">0g</span><span class="stat-lbl">Fats</span></div>
+        </div>
+      </div>
+
+      <!-- Progress bars vs goals -->
+      <div class="card">
+        <h2>Goal Progress</h2>
+        <div class="macro-bars" id="macro-bars">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ════════════════════════════════════════════════════ -->
+    <!-- TAB: PROGRESS                                       -->
+    <!-- ════════════════════════════════════════════════════ -->
+    <section id="tab-progress" class="tab">
+
+      <div class="page-header">
+        <h1>📈 Body Progress</h1>
+      </div>
+
+      <!-- Progress Form -->
+      <div class="card">
+        <h2 id="prog-form-title">Log Progress</h2>
+        <form id="progress-form" onsubmit="submitProgress(event)">
+          <input type="hidden" id="prog-edit-id" value="" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" id="prog_date" required />
+            </div>
+            <div class="form-group">
+              <label>Weight (kg)</label>
+              <input type="number" id="prog_weight" placeholder="75.5" step="0.1" min="1" required />
+            </div>
+            <div class="form-group">
+              <label>Body Fat % <small>(optional)</small></label>
+              <input type="number" id="prog_bf" placeholder="18.5" step="0.1" min="1" max="70" />
+            </div>
+            <div class="form-group span-2">
+              <label>Notes</label>
+              <input type="text" id="prog_notes" placeholder="How do you feel today?" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary" id="prog-submit-btn">➕ Log Entry</button>
+            <button type="button" class="btn-secondary hidden" id="prog-cancel-btn" onclick="cancelProgressEdit()">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Progress Table -->
+      <div class="card">
+        <h2>History</h2>
+        <div class="table-wrap">
+          <table id="progress-table">
+            <thead>
+              <tr><th>Date</th><th>Weight</th><th>Body Fat</th><th>Notes</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="progress-body">
+              <tr><td colspan="5" class="empty">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
